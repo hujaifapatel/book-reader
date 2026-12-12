@@ -22,7 +22,7 @@ function lineRects(range) {
 /* Turning a page: the old page swings over the spine to show the new one. */
 async function turnPage(stage, box, dir, two, style, change) {
   if (style === 'none' || calm()) { await change(); return; }
-  const snap = () => { const g = box.cloneNode(true), from = $$('canvas', box), to = $$('canvas', g); g.classList.add('ghost'); $$('.textLayer', g).forEach(t => t.remove()); from.forEach((c, i) => { to[i].width = c.width; to[i].height = c.height; if (c.width) to[i].getContext('2d').drawImage(c, 0, 0); }); g.removeAttribute('id'); return g; };
+  const snap = () => { const g = box.cloneNode(true), from = $$('canvas', box), to = $$('canvas', g); g.classList.add('turning'); $$('.textLayer', g).forEach(t => t.remove()); from.forEach((c, i) => { to[i].width = c.width; to[i].height = c.height; if (c.width) to[i].getContext('2d').drawImage(c, 0, 0); }); g.removeAttribute('id'); return g; };
   const old = snap(); old.scrollTop = 0; const top = box.scrollTop, left = box.scrollLeft; stage.append(old); old.scrollTop = top; old.scrollLeft = left;
   const ghosts = [old];
   try {
