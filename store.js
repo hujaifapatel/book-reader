@@ -47,6 +47,8 @@ function toast(msg, action, fn) {
 }
 
 /* ---------- capabilities (all optional) ---------- */
+/* On an ordinary website there is no Claude: no sync, no Ask Claude, and the browser does the installing. */
+const WEB = !window.claude?.use;
 const capMemo = {};
 function cap(name) {
   if (!capMemo[name]) capMemo[name] = (async () => { try { return (await window.claude?.use?.(name)) || null; } catch { return null; } })();

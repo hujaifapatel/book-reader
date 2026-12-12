@@ -145,7 +145,7 @@ function tools() {
   t.append(T('list', 'Contents, bookmarks and notes', () => panel('toc')), T('search', 'Search in book', () => panel('find')), T('mark', 'Bookmark this page', toggleMark, { id: 't-mark', 'aria-pressed': 'false' }), sep(),
     T('minus', 'Zoom out', () => zoom(-1)), el('button', { type: 'button', class: 'pct', id: 'z-pct', title: 'Reset zoom', onclick: zoomReset, text: B?.view?.zoomLabel() || '100%' }), T('plus', 'Zoom in', () => zoom(1)), sep(),
     T('view', 'Page layout', e => openPop(e.currentTarget, viewPop())), el('button', { type: 'button', class: 'ib aa', 'aria-label': 'Themes and text', title: 'Themes and text', text: 'Aa', onclick: e => openPop(e.currentTarget, lookPop()) }), sep(),
-    T('sound', 'Read aloud', toggleSay), T('pen', 'Draw on the page', () => setTool(B.view.tool ? null : 'pen'), { id: 't-pen', 'aria-pressed': 'false' }), T('ask', 'Ask Claude about this book', () => talk()), T('full', 'Full screen', fullscreen), T('more', 'More', e => openPop(e.currentTarget, morePop(), 'menu')));
+    T('sound', 'Read aloud', toggleSay), T('pen', 'Draw on the page', () => setTool(B.view.tool ? null : 'pen'), { id: 't-pen', 'aria-pressed': 'false' }), ...(WEB ? [] : [T('ask', 'Ask Claude about this book', () => talk())]), T('full', 'Full screen', fullscreen), T('more', 'More', e => openPop(e.currentTarget, morePop(), 'menu')));
 }
 function openPop(at, body, cls = '') {
   if (!pop.hidden && pop.at === at) return closePop(); pop.className = cls; pop.textContent = ''; pop.append(...body.filter(Boolean)); pop.hidden = false; pop.at = at;
@@ -187,7 +187,7 @@ function morePop() {
   const it = (i, t, k, f) => el('button', { type: 'button', class: 'item', onclick: () => { closePop(); f(); } }, icon(i), el('span', { text: t }), k && el('kbd', { text: k }));
   return [it('scroll', auto ? 'Stop automatic scrolling' : 'Automatic scrolling', 'A', toggleAuto), it('ruler', S.ruler ? 'Hide focus ruler' : 'Focus ruler', 'R', toggleRuler), it('goto', 'Go to page', 'G', goPageDlg), it('notes', 'Notes and highlights', 'N', () => panel('notes')), it('save', 'Export notes', '', exportNotes), it('edit', 'Book details', '', () => bookDlg(B.book)), it('chart', 'Reading stats', '', statsDlg), it('key', 'Keyboard shortcuts', '?', keysDlg)];
 }
-const KEYS = [['← →, Space', 'Turn the page'], ['+  −  0', 'Zoom in, zoom out, reset'], ['Ctrl F', 'Search in the book'], ['T', 'Contents'], ['N', 'Notes and highlights'], ['B', 'Bookmark this page'], ['G', 'Go to page'], ['1  2  3', 'One page, two pages, scroll'], ['F', 'Full screen'], ['H', 'Hide or show the toolbars'], ['L', 'Read aloud'], ['A', 'Automatic scrolling'], ['R', 'Focus ruler'], ['D', 'Draw'], ['C', 'Ask Claude'], ['Esc', 'Close what is open']];
+const KEYS = [['← →, Space', 'Turn the page'], ['+  −  0', 'Zoom in, zoom out, reset'], ['Ctrl F', 'Search in the book'], ['T', 'Contents'], ['N', 'Notes and highlights'], ['B', 'Bookmark this page'], ['G', 'Go to page'], ['1  2  3', 'One page, two pages, scroll'], ['F', 'Full screen'], ['H', 'Hide or show the toolbars'], ['L', 'Read aloud'], ['A', 'Automatic scrolling'], ['R', 'Focus ruler'], ['D', 'Draw'], ...(WEB ? [] : [['C', 'Ask Claude']]), ['Esc', 'Close what is open']];
 const keysDlg = () => openDlg('Keyboard shortcuts', el('dl', { class: 'keys' }, KEYS.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: v })])));
 function bare(on) { reader.classList.toggle('bare', on); closePop(); }
 async function fullscreen() {
