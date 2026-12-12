@@ -5,7 +5,7 @@ const CDN = ['https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js'
 const HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
-  const c = await caches.open(CACHE); await c.addAll(OWN);
+  const c = await caches.open(CACHE); await c.addAll(OWN.map(u => new Request(u, { cache: 'reload' })));
   await Promise.allSettled(CDN.map(u => c.add(new Request(u, { mode: 'cors' })))); await self.skipWaiting();
 })()));
 self.addEventListener('activate', e => e.waitUntil((async () => {
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
   if (u.origin === location.origin) { // newest version first, saved copy when offline
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
-      try { const r = await fetch(e.request); if (r.ok) e.waitUntil(c.put(e.request, r.clone())); return r; }
+      try { const r = await fetch(e.request, { cache: 'no-cache' }); if (r.ok) e.waitUntil(c.put(e.request, r.clone())); return r; }
       catch (err) { const r = await c.match(e.request, { ignoreSearch: true }) || (e.request.mode === 'navigate' && await c.match('./')); if (r) return r; throw err; }
     })());
   } else if (HOSTS.includes(u.hostname)) { // versioned libraries and fonts: saved copy first
