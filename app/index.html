@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Book reader</title>
+<meta name="claude:search" content="A personal book reader app. Upload PDF, EPUB or TXT books to a bookshelf and read them with zoom, themes, single page, two-page or scrolling layouts, highlights, notes, drawing, read aloud, search, bookmarks and reading stats. Deep mulberry library with book covers on shelves; a quiet reading screen. Also called an ebook reader, EPUB reader, PDF viewer or e-reader.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Figtree:wght@400;500;600;700&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&family=Lora:ital,wght@0,400;0,700;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/opendyslexic@5.0.7/index.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="library">
+  <header class="lib-head">
+    <h1>Your books</h1>
+    <div class="lib-acts">
+      <span id="sync" class="sync" hidden></span>
+      <button type="button" id="install" class="btn ghost" hidden>Install as app</button>
+      <button type="button" id="stats-btn" class="btn ghost">Reading stats</button>
+      <button type="button" id="add" class="btn main">Add books</button>
+      <input type="file" id="file" multiple accept=".pdf,.epub,.txt,.md,application/pdf,application/epub+zip,text/plain" hidden>
+    </div>
+  </header>
+  <section id="hero"></section>
+  <section id="shelves" hidden>
+    <div class="lib-tools">
+      <label class="find"><span class="sr">Search your books</span><input type="search" id="lib-q" placeholder="Search title or author"></label>
+      <label class="pick"><span>Sort</span><select id="lib-sort"><option value="recent">Recently read</option><option value="added">Recently added</option><option value="title">Title</option><option value="author">Author</option><option value="progress">Progress</option></select></label>
+    </div>
+    <nav id="tabs" class="tabs" aria-label="Collections"></nav>
+    <div id="grid" class="grid"></div>
+  </section>
+  <p id="store-note" class="note"></p>
+</main>
+
+<div id="reader" hidden>
+  <header class="r-head">
+    <div class="r-title"><button type="button" class="ib" id="r-back" aria-label="Back to library" title="Back to library"></button><div><b id="r-name"></b><small id="r-ch"></small></div></div>
+  </header>
+  <div class="r-tools" id="r-tools" role="toolbar" aria-label="Reading tools"></div>
+  <div class="r-body">
+    <aside id="side" hidden></aside>
+    <div id="stage"><div id="loading" hidden><p></p><progress max="1"></progress></div><div id="ruler" hidden><i></i><b></b><i></i></div></div>
+    <aside id="chat" hidden></aside>
+  </div>
+  <button type="button" class="edge prev" id="e-prev" aria-label="Previous page"></button>
+  <button type="button" class="edge next" id="e-next" aria-label="Next page"></button>
+  <footer class="r-foot">
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position in book">
+    <div class="r-info"><button type="button" id="r-page" title="Go to page"></button><span id="r-left"></span><span id="r-pct"></span></div>
+  </footer>
+  <div id="warm"></div><div id="dim"></div>
+</div>
+
+<div id="selbar" hidden role="toolbar" aria-label="Selected text"></div>
+<div id="pop" hidden></div>
+<div id="dock" hidden></div>
+<dialog id="dlg"></dialog>
+<div id="toasts"></div>
+<div id="drop" hidden><p>Drop to add to your books</p></div>
+
+<script src="store.js"></script>
+<script src="docs.js"></script>
+<script src="views.js"></script>
+<script src="library.js"></script>
+<script src="reader.js"></script>
+<script src="notes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
