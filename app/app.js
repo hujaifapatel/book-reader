@@ -69,7 +69,13 @@ const TASK = {
   tran: ['Translation', () => `Translate the selection into ${S.lang}. Give only the translation.`],
   expl: ['Explanation', () => 'Explain the selection in plain, simple language for an ordinary reader: what it says, and anything needed to understand it. Under 150 words. No preamble. Do not reveal later events.']
 };
+const CODES = { Arabic: 'ar', Bengali: 'bn', Chinese: 'zh-CN', English: 'en', French: 'fr', German: 'de', Gujarati: 'gu', Hindi: 'hi', Italian: 'it', Japanese: 'ja', Korean: 'ko', Marathi: 'mr', Portuguese: 'pt', Punjabi: 'pa', Russian: 'ru', Spanish: 'es', Tamil: 'ta', Telugu: 'te', Turkish: 'tr', Urdu: 'ur' };
+function webLookup(kind, d) { // without Claude, hand the selected words to Google in a new tab
+  const t = d.text.trim(); endSel();
+  window.open(kind === 'tran' ? `https://translate.google.com/?sl=auto&tl=${CODES[S.lang] || 'hi'}&op=translate&text=${encodeURIComponent(t.slice(0, 1500))}` : `https://www.google.com/search?q=${encodeURIComponent('define ' + t.slice(0, 120))}`, '_blank', 'noopener');
+}
 function lookup(kind, d) {
+  if (WEB) return webLookup(kind, d);
   endSel(); const out = el('div', { class: 'ans', 'aria-live': 'polite' }), [title, task] = TASK[kind]; let ac = null, last = '';
   const run = async () => {
     ac?.abort(); const me = ac = new AbortController(); last = ''; out.textContent = 'Thinking…';
@@ -133,7 +139,7 @@ addEventListener('drop', e => { e.preventDefault(); dropOff(); const f = [...e.d
 const HOT = {
   ArrowRight: () => go(1), PageDown: () => go(1), ArrowLeft: () => go(-1), PageUp: () => go(-1), '+': () => zoom(1), '=': () => zoom(1), '-': () => zoom(-1), 0: zoomReset,
   Home: () => B.view.goto(flow() ? { ch: 0, off: 0 } : { p: 1 }), End: () => B.view.goto(flow() ? B.view.at(B.doc.total - 1) : { p: B.pdf.n }), 1: () => setMode('single'), 2: () => setMode('spread'), 3: () => setMode('scroll'),
-  f: fullscreen, h: () => bare(!reader.classList.contains('bare')), t: () => panel('toc'), n: () => panel('notes'), b: toggleMark, g: goPageDlg, l: toggleSay, a: toggleAuto, r: toggleRuler, d: () => setTool(B.view.tool ? null : 'pen'), c: () => talk(), '?': keysDlg
+  f: fullscreen, h: () => bare(!reader.classList.contains('bare')), t: () => panel('toc'), n: () => panel('notes'), b: toggleMark, g: goPageDlg, l: toggleSay, a: toggleAuto, r: toggleRuler, d: () => setTool(B.view.tool ? null : 'pen'), c: () => { if (!WEB) talk(); }, '?': keysDlg
 };
 function escape_() {
   if (!pop.hidden) closePop(); else if (!selbar.hidden) endSel(); else if (B.view.tool) setTool(null); else if (reader.classList.contains('bare')) bare(false); else if (sp) stopSay(); else if (auto) stopAuto(); else if (!side.hidden) panel(null); else if (!chat.hidden) talk(false);
@@ -154,6 +160,13 @@ Sync.onbooks = async m => {
 Sync.onmarks = async id => { if (B?.book.id !== id) return; B.marks = (await DB.marksOf(id)).filter(m => !m.del); await B.view?.setMarks(B.marks); if (!side.hidden) renderSide(); };
 Sync.ondays = () => { if (!B) renderLib(); };
 
+function webApp() { // install button and offline use on the website
+  document.head.append(el('link', { rel: 'manifest', href: 'manifest.webmanifest' }), el('link', { rel: 'icon', href: 'icon-192.png' }), el('link', { rel: 'apple-touch-icon', href: 'icon-192.png' }), el('meta', { name: 'theme-color', content: '#43103a' }));
+  navigator.serviceWorker?.register('sw.js').catch(e => console.warn('offline', e)); const b = $('#install');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); b.hidden = false; b.onclick = async () => { b.hidden = true; e.prompt(); }; });
+  addEventListener('appinstalled', () => { b.hidden = true; });
+}
+if (WEB) webApp();
 function drawIcon() {
   const c = el('canvas'), x = c.getContext('2d'); c.width = c.height = 256; const box = (f, ...r) => { x.fillStyle = f; x.beginPath(); x.roundRect(...r); x.fill(); }; box('#43103a', 0, 0, 256, 256, 56); box('#ff6a5b', 40, 76, 176, 122, 10);
   for (const k of [-1, 1]) { x.fillStyle = k < 0 ? '#fff' : '#f7dfe7'; x.beginPath(); x.moveTo(128, 88); x.quadraticCurveTo(128 + k * 40, 54, 128 + k * 78, 66); x.lineTo(128 + k * 78, 178); x.quadraticCurveTo(128 + k * 40, 166, 128, 190); x.fill(); } return c.toDataURL('image/png');

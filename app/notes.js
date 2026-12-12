@@ -51,7 +51,7 @@ function showSel(rs, mark) {
   const color = k => { S.hl = k; saveS(); endSel(); putMark(mark ? { ...mark, c: k } : hlOf(d, k)); };
   selbar.textContent = '';
   selbar.append(...Object.entries(PEN_HL).map(([k, c]) => el('button', { type: 'button', class: 'dot', style: `--c:${c}`, 'aria-label': 'Highlight ' + { y: 'yellow', g: 'green', b: 'blue', p: 'pink' }[k], 'aria-pressed': String(mark?.c === k), onclick: () => color(k) }, el('i'))),
-    T(mark?.note ? 'Edit note' : 'Note', () => noteDlg(mark || hlOf(d, S.hl))), T('Meaning', () => lookup('mean', d)), T('Translate', () => lookup('tran', d)), T('Explain', () => lookup('expl', d)), T('Listen', () => { endSel(); say([{ text: d.text.slice(0, 1900) }], true); }), T('Copy', () => { copy(d.text); endSel(); }));
+    T(mark?.note ? 'Edit note' : 'Note', () => noteDlg(mark || hlOf(d, S.hl))), T('Meaning', () => lookup('mean', d)), T('Translate', () => lookup('tran', d)), ...(WEB ? [] : [T('Explain', () => lookup('expl', d))]), T('Listen', () => { endSel(); say([{ text: d.text.slice(0, 1900) }], true); }), T('Copy', () => { copy(d.text); endSel(); }));
   if (mark) selbar.append(T('Delete', () => { dropMark(mark.id); endSel(); }));
   selbar.hidden = false; const w = selbar.offsetWidth, h = selbar.offsetHeight, t = Math.min(...rs.map(r => r.top)), b = Math.max(...rs.map(r => r.bottom));
   selbar.style.left = clamp((rs[0].left + rs[0].right) / 2 - w / 2, 8, Math.max(8, innerWidth - w - 8)) + 'px'; selbar.style.top = clamp(t - h - 10 > 60 ? t - h - 10 : b + 12, 8, innerHeight - h - 8) + 'px';
@@ -140,5 +140,6 @@ async function exportNotes() {
   if (!B.marks.some(m => m.k !== 'ink')) return toast('There are no notes, highlights or bookmarks to export yet.');
   const md = notesMd(), name = B.book.title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 60) || 'Book', d = await Promise.race([cap('downloads'), wait(3000)]);
   if (d) try { await d.save({ filename: name + ' notes.md', data: md }); return; } catch (e) { console.warn(e); }
+  if (WEB) { const u = URL.createObjectURL(new Blob([md], { type: 'text/markdown' })); el('a', { href: u, download: name + ' notes.md' }).click(); setTimeout(() => URL.revokeObjectURL(u), 10000); return toast('Your notes were saved as a file.'); }
   const a = el('textarea', { class: 'fld', readonly: true, style: 'min-height:300px' }); a.value = md; openDlg('Your notes', a, { acts: [btn('Copy all', () => copy(md), 'main')], wide: true });
 }

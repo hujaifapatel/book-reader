@@ -84,7 +84,7 @@ function bookDlg(b) {
   const t = el('input', { class: 'fld', id: 'bk-title', value: b.title }), a = el('input', { class: 'fld', id: 'bk-author', value: b.author || '' });
   const s = el('select', { class: 'fld', id: 'bk-shelf' }, [...Object.entries(SHELVES), ...S.shelves.map(x => [x, x])].map(([k, n]) => el('option', { value: k, text: n, selected: shelfOf(b) === k })));
   const save = async () => { b.title = t.value.trim() || b.title; b.author = a.value.trim(); b.shelf = s.value; await Lib.saveBook(b); dlg.close(); if (B) $('#r-name').textContent = b.title; else renderLib(); };
-  const del = () => confirmDlg(`Delete “${b.title}”?`, 'This removes the book and its bookmarks, highlights and notes from all your devices. Your original file is not touched.', 'Delete book', () => { if (B) closeBook(); removeBook(b); });
+  const del = () => confirmDlg(`Delete “${b.title}”?`, `This removes the book and its bookmarks, highlights and notes${WEB ? '' : ' from all your devices'}. Your original file is not touched.`, 'Delete book', () => { if (B) closeBook(); removeBook(b); });
   openDlg('Book details', el('div', { class: 'form' }, el('label', { text: 'Title' }, t), el('label', { text: 'Author' }, a), el('label', { text: 'Collection' }, s),
     el('p', { class: 'hint', style: 'padding:0', text: `${b.type.toUpperCase()}, ${(b.size / 1048576).toFixed(1)} MB, added ${new Date(b.added).toLocaleDateString()}, ${Math.round((b.frac || 0) * 100)}% read` })), { acts: [btn('Delete', del, 'danger'), btn('Save', save, 'main')] });
 }
@@ -135,11 +135,11 @@ Use the plus and minus buttons, Ctrl with the mouse wheel, or a pinch to zoom. I
 
 The Aa button holds the themes, brightness, warm light, font, spacing and margins. The layout button switches between one page, two pages and scrolling, and chooses how pages turn. For PDFs it can also trim white margins, or switch to text mode, where the words reflow like an EPUB.
 
-Chapter 3. Marking and asking
+Chapter 3. ${WEB ? 'Marking and looking up' : 'Marking and asking'}
 
-Select any words to highlight them, add a note, hear them, look up the meaning, translate them or have them explained. Press a highlight to change it. The pen draws on the page and the eraser removes strokes.
+Select any words to highlight them, add a note, hear them, look up the meaning, ${WEB ? 'or translate them' : 'translate them or have them explained'}. Press a highlight to change it. The pen draws on the page and the eraser removes strokes.
 
-The speech bubble opens a conversation about the book. It can summarise the chapter you are in, or answer questions and show you where the answer is.
+${WEB ? 'Meaning and Translate open Google in a new tab and send it the words you selected. Your books stay on your device.' : 'The speech bubble opens a conversation about the book. It can summarise the chapter you are in, or answer questions and show you where the answer is.'}
 
 Chapter 4. Staying with it
 
